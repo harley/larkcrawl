@@ -1,0 +1,45 @@
+version: 2
+
+project_name: larkcrawl
+
+builds:
+  - id: larkcrawl
+    main: ./cmd/larkcrawl
+    binary: larkcrawl
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/harley/larkcrawl/internal/cli.version={{ .Version }}
+
+archives:
+  - id: bundles
+    ids:
+      - larkcrawl
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - config.example.toml
+      - CHANGELOG.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^Merge pull request"
+      - "^Merge branch"

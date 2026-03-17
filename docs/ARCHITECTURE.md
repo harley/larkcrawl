@@ -1,0 +1,9 @@
+# Architecture overview
+
+larkcrawl follows the Discrawl-inspired architecture to give agents a single binary they can script against. The pieces are:
+
+- **Config layer**: `~/.larkcrawl/config.toml` stores chat discovery preferences, sync concurrency, and DB/file paths. It supports a legacy default profile plus named profiles so each bot/account can resolve its own env vars and archive DB deterministically. `init` bootstraps it while `doctor` validates its contents plus TLS/FTS readiness.
+- **Auth client**: The client resolves `LARK_APP_ID`, `LARK_APP_SECRET`, and optional `LARK_DOMAIN` overrides. It caches tenant tokens and exposes helper methods for Lark’s IM APIs (`/open-apis/im/v1/chats` for metadata, `/open-apis/im/v1/chats/{chat_id}/members` for member names, and `/open-apis/im/v1/messages` for history).
+- **Store**: SQLite with WAL, foreign keys, and FTS5. Each profile uses its own DB file. Tables include `chats`, `users`, `messages`, `sync_state`, and `message_fts`. Each message row stores the raw JSON payload plus normalized text, metadata, and timestamps to keep query commands deterministic even if the API changes.
+- **Syncer**: Incremental sync per chat. `sync_state` tracks the last `page_token`/timestamp so `sync` can fetch newer messages or run a full backfill. `sync` writes canonical messages, updates FTS rows, and preserves cursors before returning control so `tail`/live updates can be added later without data loss.
+- **CLI**: One `cmd/larkcrawl/main.go` binary orchestrates everything. Global flags select config path, output mode, and the active profile. Admin commands (`init`, `doctor`, `sync`) touch the network while query commands (`search`, `messages`, `chats list`, `users list`, `sql`, `status`) only read from the selected profile’s SQLite DB. All commands default to JSON, mirroring Discrawl’s agent-friendly contract.

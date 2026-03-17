@@ -1,0 +1,9 @@
+
+# Dolt database files (added by bd init)
+.dolt/
+*.db
+.env
+bin/
+larkcrawl
+larkcrawl.exe
+HANDOFF-*.md

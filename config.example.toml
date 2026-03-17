@@ -1,0 +1,32 @@
+version = 1
+
+# Single-profile example:
+# db_path = "~/.larkcrawl/larkcrawl.db"
+#
+# [lark]
+# app_id_env = "LARK_APP_ID"
+# app_secret_env = "LARK_APP_SECRET"
+# domain = "lark"
+# user_id_type = "open_id"
+
+[sync]
+page_size = 50
+sync_members = true
+
+[profiles.forge]
+db_path = "~/.larkcrawl/forge.db"
+
+[profiles.forge.lark]
+app_id_env = "FORGE_LARK_APP_ID"
+app_secret_env = "FORGE_LARK_APP_SECRET"
+domain = "lark"
+user_id_type = "open_id"
+
+[profiles.onboard]
+db_path = "~/.larkcrawl/onboard.db"
+
+[profiles.onboard.lark]
+app_id_env = "ONBOARD_LARK_APP_ID"
+app_secret_env = "ONBOARD_LARK_APP_SECRET"
+domain = "lark"
+user_id_type = "open_id"
