@@ -83,7 +83,7 @@ larkcrawl --profile onboard search "laptop setup"
 ## Commands
 
 - `init` creates or updates the local config
-- `doctor` checks config, auth, DB access, and FTS wiring
+- `doctor` checks config, auth, bot identity, DB access, and FTS wiring
 - `sync` refreshes local chat history incrementally or with `--full`
 - `search` runs FTS queries over archived content
 - `messages` lists exact stored message slices
