@@ -18,6 +18,8 @@ import (
 
 var version = "0.1.0"
 
+const botInfoSource = "GET /open-apis/bot/v3/info"
+
 type cliError struct {
 	code int
 	err  error
@@ -245,12 +247,17 @@ func (r *runtime) runDoctor(args []string) error {
 	} else {
 		result["token_ok"] = token != ""
 	}
+	result["bot_source"] = botInfoSource
 	if bot, err := client.BotInfo(r.ctx); err != nil {
 		result["bot_ok"] = false
 		result["bot_error"] = err.Error()
 	} else {
-		result["bot_ok"] = true
 		result["bot"] = bot
+		botOK, botWarning := validateBotIdentity(bot)
+		result["bot_ok"] = botOK
+		if botWarning != "" {
+			result["bot_warning"] = botWarning
+		}
 	}
 	if page, err := client.ListChats(r.ctx, 1, ""); err != nil {
 		result["chat_access_ok"] = false
@@ -264,6 +271,30 @@ func (r *runtime) runDoctor(args []string) error {
 		result["store"] = status
 	}
 	return r.write(result)
+}
+
+func validateBotIdentity(bot *lark.BotInfo) (bool, string) {
+	if bot == nil {
+		return false, "bot identity response was empty"
+	}
+	missing := make([]string, 0, 3)
+	if strings.TrimSpace(bot.OpenID) == "" {
+		missing = append(missing, "open_id")
+	}
+	if strings.TrimSpace(bot.AppName) == "" {
+		missing = append(missing, "app_name")
+	}
+	if strings.TrimSpace(bot.AvatarURL) == "" {
+		missing = append(missing, "avatar_url")
+	}
+	if len(missing) == 0 {
+		return true, ""
+	}
+	message := "bot identity incomplete: missing " + strings.Join(missing, ", ")
+	if strings.TrimSpace(bot.OpenID) == "" {
+		return false, message
+	}
+	return true, message
 }
 
 func (r *runtime) runSync(args []string) error {
